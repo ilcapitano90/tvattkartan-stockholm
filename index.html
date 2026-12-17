@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#173a87" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#10264e" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="Hitta OKQ8:s abonnemangstvättar i Stockholms län. Sök, jämför öppettider och navigera i Waze.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" type="image/png" href="./ikon-192.png">
+  <link rel="apple-touch-icon" href="./ikon-180.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
+  <link rel="stylesheet" href="./stil.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
+  <script defer src="./stationsdata.js"></script>
+  <script defer src="./tider.js"></script>
+  <script defer src="./karta.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./installera.js"></script>
+  <title>Tvättkartan Stockholm</title>
+</head>
+<body>
+
+<svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="i-car" viewBox="0 0 24 24"><path d="M5 15h14M5 19v-2m14 2v-2M3 16v-3l2.2-2 1.3-3.5h11l1.3 3.5 2.2 2v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Zm2-5h14m-12 3h1m8 0h1M12 2v3m-1.5-1.5h3"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m16 16 4 4"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6ZM9 3v15m6-12v15"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></symbol>
+<symbol id="i-near" viewBox="0 0 24 24"><path d="m20 4-5.8 16-2.9-7.3L4 9.8 20 4Z"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="i-fit" viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M8 20H4v-4m12 4h4v-4"/></symbol>
+</defs></svg>
+<div id="wash-app" class="wash-app">
+<header class="top">
+  <div class="brand-row">
+    <div class="brand"><span class="wordmark"><svg><use href="#i-car"/></svg></span><div><h1>Tvättkartan</h1><p>OKQ8 · Stockholms län</p></div></div>
+    <button id="info-button" class="icon-button" aria-label="Källor och information" title="Källor och information"><svg><use href="#i-info"/></svg></button>
+  </div>
+  <div class="search-bar">
+    <label class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="query" type="search" placeholder="Sök station, kommun eller adress" aria-label="Sök station, kommun eller adress" autocomplete="off" enterkeyhint="search"></label>
+    <div class="views" role="group" aria-label="Visningsläge">
+      <button id="map-view" class="icon-button" aria-label="Kartvy" title="Kartvy" aria-pressed="true"><svg><use href="#i-map"/></svg></button>
+      <button id="list-view" class="icon-button" aria-label="Listvy" title="Listvy" aria-pressed="false"><svg><use href="#i-list"/></svg></button>
+    </div>
+  </div>
+  <div class="filters">
+    <label class="type-filter"><span class="sr">Typ av abonnemang</span><select id="type"><option value="all">Alla tvättar</option><option value="automat">Automattvätt</option><option value="snabb">Snabbtvätt</option></select></label>
+    <button id="open-only" class="chip" aria-pressed="false"><span class="dot open"></span>Öppet nu</button>
+    <button id="nearest" class="chip"><svg aria-hidden="true"><use href="#i-near"/></svg>Närmast</button>
+  </div>
+</header>
+<main class="contents">
+  <section id="map-panel" class="map-panel" aria-label="Karta över Stockholms län">
+    <div id="wash-map" aria-label="Interaktiv karta"></div>
+    <div class="map-controls">
+      <button id="locate" class="icon-button" aria-label="Visa min position" title="Visa min position"><svg><use href="#i-target"/></svg></button>
+      <div>
+        <button id="zoom-in" class="icon-button" aria-label="Zooma in"><svg><use href="#i-plus"/></svg></button>
+        <button id="zoom-out" class="icon-button" aria-label="Zooma ut"><svg><use href="#i-minus"/></svg></button>
+      </div>
+      <button id="reset-map" class="icon-button" aria-label="Visa hela Stockholms län" title="Visa hela Stockholms län"><svg><use href="#i-fit"/></svg></button>
+    </div>
+    <div id="map-message" class="map-message" hidden></div>
+  </section>
+  <section id="list-panel" aria-label="Stationer i listvy" hidden>
+    <div class="list-title"><h2>Stationer</h2><span id="sort-label"></span></div>
+    <ul id="results"></ul>
+    <p id="empty-list" class="empty" hidden>Inga stationer matchar dina filter.</p>
+  </section>
+  <section id="station-card" class="station-card" aria-labelledby="station-title" tabindex="-1" hidden></section>
+  <section id="sources-card" class="station-card" aria-labelledby="sources-title" tabindex="-1" hidden>
+    <div class="card-title"><h2 id="sources-title">Om kartan</h2><button class="icon-button" id="close-sources" aria-label="Stäng information"><svg><use href="#i-close"/></svg></button></div>
+    <p id="source-summary"></p>
+    <p>Automattvätt kontrollerades mot både Automattvätt och Tvätta med app i OKQ8:s register. Snabbtvätt kontrollerades mot Snabbtvätt och abonnemangsvillkoren.</p>
+    <p>Grått betyder att separata tvättider saknas. Butikens tider visas för sig. Öppetstatus följer publicerade tider och svensk tid. Kontrollera tillfälliga driftstopp i OKQ8-appen.</p>
+    <p>Din position används i webbläsarens minne. Karttjänsten får vanliga kartbildsförfrågningar för området du visar. Waze-länken innehåller stationens koordinater.</p>
+    <p id="excluded"></p>
+    <div class="source-links"><a href="https://www.okq8.se/hitta-station/" target="_blank" rel="noopener">OKQ8:s stationsregister</a><a href="https://www.okq8.se/tvatta-bilen/tvattabonnemang/" target="_blank" rel="noopener">OKQ8:s tvättabonnemang</a><a href="https://www.lansstyrelsen.se/stockholm/om-oss/om-lanet/kommuner-i-stockholms-lan.html" target="_blank" rel="noopener">Länets 26 kommuner</a></div>
+  </section>
+  <div id="toast" class="toast" role="status" hidden></div>
+</main>
+<footer class="bottom">
+  <div id="counter" role="status" aria-live="polite"></div>
+  <div class="legend" aria-label="Kartnålarnas färger">
+    <span><i class="dot open"></i>Öppet</span><span><i class="dot closed"></i>Stängt</span><span><i class="dot unknown"></i>Okänt</span>
+  </div>
+</footer>
+</div>
+<noscript>Aktivera JavaScript för att använda kartan.</noscript>
+</body>
+</html>
